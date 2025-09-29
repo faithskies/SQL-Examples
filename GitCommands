@@ -1,0 +1,51 @@
+git clone <from the gitlab>
+add a file in the directory
+git status
+git add testfile.txt
+git commit -m 'adding new file' //this will stage the change to be ready for push
+git push //this will push your changes to gitlab
+
+git rm testfile.txt
+git status
+git commit -m 'deleting the file'
+git push
+
+After cloning the project and if you need to switch to a different branch, do this:
+cd <repo_name>
+git branch -a //this shows all the branches under the project
+git checkout <feature_branch> //this will check out the branch you specified
+git branch //this shows the branches in your local repository
+
+To branch off any branch in git - if you're on branch A, just do
+git checkout -b B //you have a new branch starting A
+
+
+----------
+
+To add a submodule, the url is from the automation gitlab-ci project
+git submodule add GITURLTOSUBMOBULE
+git status
+git add .
+git commit -m "Add GitHub submodule"
+
+-----
+
+How do I update my submodule?
+
+In order to update an existing Git submodule, you need to execute the “git submodule update” with the “–remote” and the “–merge” option. Using the “–remote” command, you will be able to update your existing Git submodules without having to run “git pull” commands in each submodule of your project.
+
+Sometimes you need to run this command even though the submodule is there but empty
+        git submodule update --init
+
+
+-------
+
+In order to delete a branch correctly, you can follow these commands to delete the branch.
+
+On Git Bash, execute these commands.
+
+    Make sure your current branch is different from the branch you want to delete because you can’t delete the branch if it’s current.  
+
+    git branch -D local_branch_name  // this is to delete locally
+
+    git push origin -d remote_branch_name  // this is to delete the same branch already on gitlab repo

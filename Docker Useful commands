@@ -1,0 +1,112 @@
+
+
+
+
+///// Docker ps - Lists Containers  https://docs.docker.com/engine/reference/commandline/ps/ 
+
+displays all of the currently running docker ids
+    docker ps -q                           
+        
+displays all docker ID’s running or not
+    docker ps -a                            
+
+Displays the Names of the currently running containers        
+    docker ps --format '{{.Names}}'         
+    
+filters by label    
+    docker ps --filter "label=ExampleLabel" --format '{{.Names}}'
+
+EXAMPLE 
+>> [root]# docker ps --format '{{.Names}}'
+>> dockercontainer1
+>> dockercontainer2
+>> dockercontainer3
+
+
+
+///// Docker images - list images 
+docker images -a  
+        Show all images (default hides intermediate images)
+
+>> REPOSITORY               TAG       IMAGE ID       CREATED       SIZE
+>> pro/dockercontainer1   latest    1643990         4 weeks ago   228MB
+>> pro/dockercontainer2    latest    5a7b9b         4 weeks ago   221MB
+>> pro/dockercontainer3     latest    f2651         5 weeks ago   271MB
+
+///// Docker stop/start remove containers
+
+// docker stop -  Stop one or more running containers
+docker stop $(docker ps --filter "label=ExampleLabel" --format '{{.Names}}')
+docker stop $(docker ps -a -q) 
+
+//docker rm - Remove one or more containers
+docker rm $(docker ps -a -q)
+docker rm $(docker ps --filter "label=ExampleLabel" --format '{{.Names}}')
+docker rm dockercontainer1
+
+//docker rmi - Remove one or more images
+docker rmi $(docker ps --filter "label=ExampleLabel" --format '{{.Names}}')
+docker rmi dockercontainer1
+
+///// Docker Logs 
+
+View the logs
+    docker logs <container name>   
+
+Write logs to local file
+    docker logs tcx-queue > logs.txt 
+         
+Search for keyword and write to file
+    docker logs tcx-queue | grep "2024-09-11" >> 2024-09-11.txt  
+
+Show only the last X number of lines 
+    docker logs -f --tail 1000 tcx-queue  
+        
+Location of the docker log files on the system: /var/lib/docker/containers/
+
+
+//// docker stats 
+
+Example output of  server: 
+CONTAINER ID   NAME        CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+0f7abc375fba   queue   0.27%     406.9MiB / 1.734GiB   22.92%    2.34GB / 4.38GB   352MB / 11.1GB   30
+
+//// Docker Restart Policies https://docs.docker.com/config/containers/start-containers-automatically/ 
+
+docker update --restart unless-stopped $(docker ps -q)
+docker update --restart=always 0576df221c0b -- sets that docker image to always start up
+docker update --restart=always dockercontainername
+docker exec -it <Container_ID /bin/bash   - to get into Docker Container 
+
+
+//// Run bash commands inside the Docker container 
+
+docker exec -it <container-name-or-id> bash
+    docker exec -it tcx-queue bash
+    If you need to start an interactive shell inside a Docker Container, perhaps to explore the filesystem or debug running processes, use docker exec with the -i and -t flags.
+
+docker exec <container-name> <command>
+    Example: docker exec container-name tail /var/log/date.log
+
+
+Example of ensuring the date within the docker container is the same as the image 
+    echo $( date '+%A %W %Y %X')
+    docker exec -it tcx-queue echo $( date '+%A %W %Y %X')
+
+
+//// docker-compose.yml 
+is a config file for Docker Compose. Deploy, combine, and configure multiple docker containers at the same time. The Docker "rule" is to outsource every single process to its own Docker container.
+
+NOTE:  .yml files seem VERY sensitive to spaces/formatting. If you are going to edit one, do so using VIM on UNIX [suggest other safe editors here]. Do not use vi, or Notepad++ etc. 
+
+After editing the file, if you want to test on a currently running environment: 
+    docker-compose up -d
+
+If you want to make sure it recreates all services:
+    docker-compose up -d --force-recreate
+
+If you are editing and testing various versions of the .yml file in the same directory, you can specify exactly which .yml you would like to build. 
+    docker-compose -f docker-compose-example.yml   up -d  --force-recreate
+
+If you have a .env file, you would like to test [i.e. the configs are stored in. env] use the following:
+    docker-compose -f docker-compose-4.yml --env-file install-config.env  up -d  --force-recreate
