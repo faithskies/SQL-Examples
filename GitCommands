@@ -1,5 +1,7 @@
-git clone <from the gitlab>
-add a file in the directory
+git clone <from the gitlab>  add a file in the directory
+git init   -- to make a new repro from local 
+
+
 git status
 git add testfile.txt
 git commit -m 'adding new file' //this will stage the change to be ready for push
